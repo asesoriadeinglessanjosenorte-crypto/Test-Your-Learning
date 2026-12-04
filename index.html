@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Your Learning</title>
+  <style>
+    /* Reset & Base Typography - Zero external dependencies for fast iframe/Genially embedding */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #f4f6fb;
+      --card-bg: #ffffff;
+      --text-primary: #1a202c;
+      --text-secondary: #4a5568;
+      --text-muted: #718096;
+      --primary: #e83030;
+      --primary-hover: #c92222;
+      --primary-soft: #fef2f2;
+      --accent-teal: #0d9488;
+      --accent-teal-bg: #f0fdfa;
+      --accent-teal-border: #99f6e4;
+      --border-subtle: #e2e8f0;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -3px rgba(15, 23, 42, 0.04);
+      --radius-card: 18px;
+      --radius-inner: 12px;
+      --radius-btn: 10px;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Main Centered Quiz Card */
+    .quiz-container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease;
+    }
+
+    /* Top Header & Progress Bar */
+    .quiz-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #ffffff;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .badge-topic {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .question-counter {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background-color: #edf2f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, var(--primary), #f05252);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Card Body */
+    .quiz-body {
+      padding: 28px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.48;
+    }
+
+    /* Action Row: See Answer Button */
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .btn-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 11px 22px;
+      border: none;
+      border-radius: var(--radius-btn);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(232, 48, 48, 0.28);
+      transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+      min-height: 44px;
+    }
+
+    .btn-check:hover {
+      background-color: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(232, 48, 48, 0.35);
+    }
+
+    .btn-check:active {
+      transform: scale(0.98);
+    }
+
+    .btn-check.is-revealed {
+      background-color: #edf2f7;
+      color: var(--text-secondary);
+      box-shadow: none;
+    }
+
+    .btn-check.is-revealed:hover {
+      background-color: #e2e8f0;
+    }
+
+    /* Smooth Reveal Answer Box */
+    .answer-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.26s ease;
+    }
+
+    .answer-drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .answer-drawer-inner {
+      overflow: hidden;
+    }
+
+    .answer-card {
+      background-color: var(--accent-teal-bg);
+      border: 1.5px solid var(--accent-teal-border);
+      border-left: 5px solid var(--accent-teal);
+      border-radius: var(--radius-inner);
+      padding: 16px 18px;
+      margin-top: 2px;
+    }
+
+    .answer-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-teal);
+      margin-bottom: 6px;
+    }
+
+    .answer-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .answer-text {
+      font-size: 0.98rem;
+      color: #134e4a;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    /* Footer Navigation */
+    .quiz-footer {
+      padding: 16px 24px;
+      background-color: #f8fafc;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: var(--radius-btn);
+      cursor: pointer;
+      min-height: 44px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-prev {
+      background-color: #ffffff;
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border-subtle);
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: var(--text-primary);
+    }
+
+    .btn-prev:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background-color: var(--text-primary);
+      color: #ffffff;
+      border: 1.5px solid var(--text-primary);
+    }
+
+    .btn-next:hover {
+      background-color: #2d3748;
+      border-color: #2d3748;
+    }
+
+    /* Completion Summary Screen */
+    .summary-view {
+      padding: 36px 24px 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .summary-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fecaca;
+    }
+
+    .summary-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .summary-subtitle {
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      max-width: 480px;
+    }
+
+    .summary-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 6px 0;
+    }
+
+    .stat-pill {
+      background-color: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 22px;
+      min-width: 160px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .summary-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive adjustments for mobile and narrow Genially iframes */
+    @media (max-width: 520px) {
+      body {
+        padding: 10px;
+      }
+      .quiz-header, .quiz-body, .quiz-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .question-text {
+        font-size: 1.06rem;
+      }
+      .btn-check {
+        width: 100%;
+      }
+      .quiz-footer .btn-nav {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="quiz-container" role="region" aria-label="Test Your Learning Quiz">
+    <!-- Top Header & Progress Bar -->
+    <header class="quiz-header">
+      <div class="header-meta">
+        <span class="badge-topic">Test Your Learning</span>
+        <span class="question-counter" id="questionCounter">Question 1 of 8</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="13" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </header>
+
+    <!-- Active Question View -->
+    <section class="quiz-body" id="questionView">
+      <h1 class="question-text" id="questionText"></h1>
+
+      <div class="check-row">
+        <button type="button" class="btn-check" id="checkAnswerBtn" aria-expanded="false" aria-controls="answerDrawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span id="checkBtnLabel">See Answer</span>
+        </button>
+      </div>
+
+      <!-- Smooth Reveal Model Answer Box -->
+      <div class="answer-drawer" id="answerDrawer" aria-hidden="true">
+        <div class="answer-drawer-inner">
+          <div class="answer-card">
+            <div class="answer-header">
+              <svg class="answer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <span>Answer</span>
+            </div>
+            <p class="answer-text" id="answerText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Completion Summary Screen -->
+    <section class="summary-view hidden" id="summaryView">
+      <div class="summary-badge" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h2 class="summary-title">Review Complete!</h2>
+      <p class="summary-subtitle">
+        You have gone through all 8 questions on educational supports, UDL principles, and non-significant curricular accommodations.
+      </p>
+      <div class="summary-stats">
+        <div class="stat-pill">
+          <div class="stat-value" id="statChecked">0 / 8</div>
+          <div class="stat-label">Answers Viewed</div>
+        </div>
+      </div>
+      <div class="summary-actions">
+        <button type="button" class="btn-nav btn-prev" id="reviewLastBtn">
+          &larr; Back to Question 8
+        </button>
+        <button type="button" class="btn-check" id="restartBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          Restart Quiz
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <footer class="quiz-footer" id="quizFooter">
+      <button type="button" class="btn-nav btn-prev" id="prevBtn" disabled>
+        &larr; Previous
+      </button>
+      <button type="button" class="btn-nav btn-next" id="nextBtn">
+        Next &rarr;
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      // Polished 8 questions and answers
+      const quizData = [
+        {
+          question: "To start including educational supports and non-significant accommodations in your lesson plan, what is the first thing you should identify?",
+          answer: "Barriers arising in mediation, resources, and evaluation."
+        },
+        {
+          question: "What determines the type of educational supports and curricular accommodations to include in a lesson plan?",
+          answer: "Identified barriers to learning, diagnostic assessment results, daily classroom observation, evaluation, and students' characteristics."
+        },
+        {
+          question: "Before considering any educational supports or curricular accommodations, how do you make learning available to all students?",
+          answer: "By designing a lesson plan that incorporates the principles of Universal Design for Learning (UDL)."
+        },
+        {
+          question: "Regarding educational supports, when can you include a note in your lesson plan?",
+          answer: "When they are related to daily recurring classroom or personal support actions that are not strictly related to specific learning goals or themes."
+        },
+        {
+          question: "How are non-significant curricular accommodations reflected in a lesson plan?",
+          answer: "By adjusting mediation and evaluation strategies to meet a student’s needs and characteristics."
+        },
+        {
+          question: "Why is it important to document all educational supports and non-significant curricular accommodations provided to a student?",
+          answer: "Because it shows your efforts to make learning accessible to the learner and provides the documentation needed to request a significant curricular accommodation later on, if necessary."
+        },
+        {
+          question: "What is the value of the materials or resources you create for a student as part of non-significant curricular accommodations?",
+          answer: "They serve as evidence of the implementation of the curricular accommodations applied."
+        },
+        {
+          question: "How are non-significant curricular accommodations different from significant ones?",
+          answer: "With non-significant curricular accommodations, the student participates in the same communicative task as the rest of the class. These supports and accommodations modify how the student accesses listening input, processes information, and demonstrates comprehension while keeping the same learning goal."
+        }
+      ];
+
+      // State per question so reveal status persists while navigating
+      let currentIndex = 0;
+      let state = quizData.map(() => ({
+        revealed: false,
+        everChecked: false
+      }));
+
+      // DOM elements
+      const questionCounter = document.getElementById("questionCounter");
+      const progressBar = document.getElementById("progressBar");
+      const progressFill = document.getElementById("progressFill");
+      const questionView = document.getElementById("questionView");
+      const summaryView = document.getElementById("summaryView");
+      const quizFooter = document.getElementById("quizFooter");
+      const questionText = document.getElementById("questionText");
+      const checkAnswerBtn = document.getElementById("checkAnswerBtn");
+      const checkBtnLabel = document.getElementById("checkBtnLabel");
+      const answerDrawer = document.getElementById("answerDrawer");
+      const answerText = document.getElementById("answerText");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const reviewLastBtn = document.getElementById("reviewLastBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const statChecked = document.getElementById("statChecked");
+
+      function renderQuestion() {
+        const total = quizData.length;
+        const currentItem = quizData[currentIndex];
+        const currentState = state[currentIndex];
+
+        // Show question view, hide summary
+        questionView.classList.remove("hidden");
+        quizFooter.classList.remove("hidden");
+        summaryView.classList.add("hidden");
+
+        // Header & progress
+        questionCounter.textContent = `Question ${currentIndex + 1} of ${total}`;
+        const pct = Math.round(((currentIndex + 1) / total) * 100);
+        progressFill.style.width = `${pct}%`;
+        progressBar.setAttribute("aria-valuenow", String(pct));
+
+        // Content
+        questionText.textContent = `${currentIndex + 1}. ${currentItem.question}`;
+        answerText.textContent = currentItem.answer;
+
+        // Reveal drawer state
+        updateRevealUI(currentState.revealed);
+
+        // Navigation buttons
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.innerHTML = currentIndex === total - 1 ? "Finish &rarr;" : "Next &rarr;";
+      }
+
+      function updateRevealUI(isOpen) {
+        if (isOpen) {
+          answerDrawer.classList.add("open");
+          answerDrawer.setAttribute("aria-hidden", "false");
+          checkAnswerBtn.classList.add("is-revealed");
+          checkAnswerBtn.setAttribute("aria-expanded", "true");
+          checkBtnLabel.textContent = "Hide Answer";
+        } else {
+          answerDrawer.classList.remove("open");
+          answerDrawer.setAttribute("aria-hidden", "true");
+          checkAnswerBtn.classList.remove("is-revealed");
+          checkAnswerBtn.setAttribute("aria-expanded", "false");
+          checkBtnLabel.textContent = "See Answer";
+        }
+      }
+
+      function showSummary() {
+        const total = quizData.length;
+        const checkedCount = state.filter((s) => s.everChecked).length;
+
+        questionCounter.textContent = "Completed";
+        progressFill.style.width = "100%";
+        progressBar.setAttribute("aria-valuenow", "100");
+
+        statChecked.textContent = `${checkedCount} / ${total}`;
+
+        questionView.classList.add("hidden");
+        quizFooter.classList.add("hidden");
+        summaryView.classList.remove("hidden");
+      }
+
+      // Event Listeners
+      checkAnswerBtn.addEventListener("click", function () {
+        const currentState = state[currentIndex];
+        currentState.revealed = !currentState.revealed;
+        if (currentState.revealed) {
+          currentState.everChecked = true;
+        }
+        updateRevealUI(currentState.revealed);
+      });
+
+      prevBtn.addEventListener("click", function () {
+        if (currentIndex > 0) {
+          currentIndex--;
+          renderQuestion();
+        }
+      });
+
+      nextBtn.addEventListener("click", function () {
+        if (currentIndex < quizData.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showSummary();
+        }
+      });
+
+      reviewLastBtn.addEventListener("click", function () {
+        currentIndex = quizData.length - 1;
+        renderQuestion();
+      });
+
+      restartBtn.addEventListener("click", function () {
+        currentIndex = 0;
+        state = quizData.map(() => ({
+          revealed: false,
+          everChecked: false
+        }));
+        renderQuestion();
+      });
+
+      // Initial render
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
