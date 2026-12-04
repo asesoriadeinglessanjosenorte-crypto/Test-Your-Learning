@@ -321,8 +321,15 @@
       margin-top: 8px;
     }
 
-    .btn-link {
-      text-decoration: none;
+    .closed-notice {
+      padding: 36px 24px 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      gap: 16px;
     }
 
     .hidden {
@@ -408,23 +415,40 @@
       </p>
       <div class="summary-actions">
         <button type="button" class="btn-nav btn-prev" id="reviewLastBtn">
-          &larr; Back to Question 8
+          &larr; Review Questions
         </button>
         <button type="button" class="btn-nav btn-prev" id="restartBtn">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="23 4 23 10 17 10"></polyline>
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
           </svg>
-          Restart Quiz
+          Start Over
         </button>
-        <a href="https://view.genially.com/6b05ed000b3508aa94d3a7d5" target="_top" rel="noopener noreferrer" class="btn-check btn-link" id="backToPresentationBtn">
+        <button type="button" class="btn-check" id="closeWindowBtn">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
-          Back to Presentation
-        </a>
+          Click on the X above to close the Window
+        </button>
+      </div>
+    </section>
+
+    <!-- Graceful Fallback View if Browser Blocks window.close() -->
+    <section class="closed-notice hidden" id="closedNoticeView" aria-live="polite">
+      <div class="summary-badge" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h2 class="summary-title">You can now close this window</h2>
+      <p class="summary-subtitle">
+        If this pop-up did not close automatically, click the <strong>&times;</strong> button in the top-right corner of the Genially window to return to the exact slide you were on.
+      </p>
+      <div class="summary-actions">
+        <button type="button" class="btn-nav btn-prev" id="backToSummaryBtn">
+          &larr; Back to Summary
+        </button>
       </div>
     </section>
 
@@ -441,9 +465,6 @@
 
   <script>
     (function () {
-      // Update this URL if you move or republish your Genially presentation
-      const PRESENTATION_URL = "https://view.genially.com/6b05ed000b3508aa94d3a7d5";
-
       // Polished 8 questions and answers
       const quizData = [
         {
@@ -492,6 +513,7 @@
       const progressFill = document.getElementById("progressFill");
       const questionView = document.getElementById("questionView");
       const summaryView = document.getElementById("summaryView");
+      const closedNoticeView = document.getElementById("closedNoticeView");
       const quizFooter = document.getElementById("quizFooter");
       const questionText = document.getElementById("questionText");
       const checkAnswerBtn = document.getElementById("checkAnswerBtn");
@@ -502,21 +524,19 @@
       const nextBtn = document.getElementById("nextBtn");
       const reviewLastBtn = document.getElementById("reviewLastBtn");
       const restartBtn = document.getElementById("restartBtn");
-      const backToPresentationBtn = document.getElementById("backToPresentationBtn");
-
-      if (backToPresentationBtn) {
-        backToPresentationBtn.href = PRESENTATION_URL;
-      }
+      const closeWindowBtn = document.getElementById("closeWindowBtn");
+      const backToSummaryBtn = document.getElementById("backToSummaryBtn");
 
       function renderQuestion() {
         const total = quizData.length;
         const currentItem = quizData[currentIndex];
         const currentState = state[currentIndex];
 
-        // Show question view, hide summary
+        // Show question view, hide summary and closed notice
         questionView.classList.remove("hidden");
         quizFooter.classList.remove("hidden");
         summaryView.classList.add("hidden");
+        closedNoticeView.classList.add("hidden");
 
         // Header & progress
         questionCounter.textContent = `Question ${currentIndex + 1} of ${total}`;
@@ -559,7 +579,32 @@
 
         questionView.classList.add("hidden");
         quizFooter.classList.add("hidden");
+        closedNoticeView.classList.add("hidden");
         summaryView.classList.remove("hidden");
+      }
+
+      function handleCloseWindow() {
+        // Notify parent frame (if embedded in a wrapper that listens for close events)
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "CLOSE_QUIZ_MODAL", action: "close" }, "*");
+          }
+        } catch (err) {
+          // Ignore cross-origin postMessage errors
+        }
+
+        // Attempt native window/tab close
+        try {
+          window.close();
+        } catch (err) {
+          // Ignore if browser blocks script-initiated close
+        }
+
+        // Fallback if still open inside Genially iframe or standard browser tab
+        questionView.classList.add("hidden");
+        quizFooter.classList.add("hidden");
+        summaryView.classList.add("hidden");
+        closedNoticeView.classList.remove("hidden");
       }
 
       // Event Listeners
@@ -597,6 +642,10 @@
         }));
         renderQuestion();
       });
+
+      closeWindowBtn.addEventListener("click", handleCloseWindow);
+
+      backToSummaryBtn.addEventListener("click", showSummary);
 
       // Initial render
       renderQuestion();
