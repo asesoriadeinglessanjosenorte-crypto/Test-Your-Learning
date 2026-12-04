@@ -51,6 +51,7 @@
     .quiz-container {
       width: 100%;
       max-width: 680px;
+      min-height: 470px;
       background: var(--card-bg);
       border-radius: var(--radius-card);
       box-shadow: var(--shadow-card);
@@ -115,6 +116,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+      flex: 1;
     }
 
     .question-text {
@@ -222,6 +224,7 @@
 
     /* Footer Navigation */
     .quiz-footer {
+      margin-top: auto;
       padding: 16px 24px;
       background-color: #f8fafc;
       border-top: 1px solid var(--border-subtle);
@@ -281,6 +284,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      flex: 1;
       gap: 16px;
     }
 
@@ -308,40 +313,16 @@
       max-width: 480px;
     }
 
-    .summary-stats {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin: 6px 0;
-    }
-
-    .stat-pill {
-      background-color: #f8fafc;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 12px 22px;
-      min-width: 160px;
-    }
-
-    .stat-value {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
     .summary-actions {
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
       justify-content: center;
       margin-top: 8px;
+    }
+
+    .btn-link {
+      text-decoration: none;
     }
 
     .hidden {
@@ -425,23 +406,25 @@
       <p class="summary-subtitle">
         You have gone through all 8 questions on educational supports, UDL principles, and non-significant curricular accommodations.
       </p>
-      <div class="summary-stats">
-        <div class="stat-pill">
-          <div class="stat-value" id="statChecked">0 / 8</div>
-          <div class="stat-label">Answers Viewed</div>
-        </div>
-      </div>
       <div class="summary-actions">
         <button type="button" class="btn-nav btn-prev" id="reviewLastBtn">
           &larr; Back to Question 8
         </button>
-        <button type="button" class="btn-check" id="restartBtn">
+        <button type="button" class="btn-nav btn-prev" id="restartBtn">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="23 4 23 10 17 10"></polyline>
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
           </svg>
           Restart Quiz
         </button>
+        <a href="https://view.genially.com/6b05ed000b3508aa94d3a7d5" target="_top" rel="noopener noreferrer" class="btn-check btn-link" id="backToPresentationBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          Back to Presentation
+        </a>
       </div>
     </section>
 
@@ -458,6 +441,9 @@
 
   <script>
     (function () {
+      // Update this URL if you move or republish your Genially presentation
+      const PRESENTATION_URL = "https://view.genially.com/6b05ed000b3508aa94d3a7d5";
+
       // Polished 8 questions and answers
       const quizData = [
         {
@@ -497,8 +483,7 @@
       // State per question so reveal status persists while navigating
       let currentIndex = 0;
       let state = quizData.map(() => ({
-        revealed: false,
-        everChecked: false
+        revealed: false
       }));
 
       // DOM elements
@@ -517,7 +502,11 @@
       const nextBtn = document.getElementById("nextBtn");
       const reviewLastBtn = document.getElementById("reviewLastBtn");
       const restartBtn = document.getElementById("restartBtn");
-      const statChecked = document.getElementById("statChecked");
+      const backToPresentationBtn = document.getElementById("backToPresentationBtn");
+
+      if (backToPresentationBtn) {
+        backToPresentationBtn.href = PRESENTATION_URL;
+      }
 
       function renderQuestion() {
         const total = quizData.length;
@@ -564,14 +553,9 @@
       }
 
       function showSummary() {
-        const total = quizData.length;
-        const checkedCount = state.filter((s) => s.everChecked).length;
-
         questionCounter.textContent = "Completed";
         progressFill.style.width = "100%";
         progressBar.setAttribute("aria-valuenow", "100");
-
-        statChecked.textContent = `${checkedCount} / ${total}`;
 
         questionView.classList.add("hidden");
         quizFooter.classList.add("hidden");
@@ -582,9 +566,6 @@
       checkAnswerBtn.addEventListener("click", function () {
         const currentState = state[currentIndex];
         currentState.revealed = !currentState.revealed;
-        if (currentState.revealed) {
-          currentState.everChecked = true;
-        }
         updateRevealUI(currentState.revealed);
       });
 
@@ -612,8 +593,7 @@
       restartBtn.addEventListener("click", function () {
         currentIndex = 0;
         state = quizData.map(() => ({
-          revealed: false,
-          everChecked: false
+          revealed: false
         }));
         renderQuestion();
       });
